@@ -164,6 +164,18 @@ def main() -> int:
     results.append(check("PASS under fail-on=review still exits 0", code_pass_strict == 0,
                          f"exit={code_pass_strict}"))
 
+    print("\n6c) fail-on=never suppresses the exit but not the voice")
+    code_never, out_never = run(["--run-dir", str(FIXTURES / "p5_missing_evidence"),
+                                 "--fail-on", "never"])
+    results.append(check("INCOMPLETE + never exits 0", code_never == 0, f"exit={code_never}"))
+    results.append(check("but emits a warning annotation", "::warning::" in out_never, ""))
+    results.append(check("and names the suppressed verdict", "INCOMPLETE" in out_never, ""))
+    code_pass_never, out_pass_never = run(["--run-dir", str(FIXTURES / "p1_pass"),
+                                           "--fail-on", "never"])
+    results.append(check("a clean PASS under never stays silent",
+                         code_pass_never == 0 and "::warning::" not in out_pass_never,
+                         f"exit={code_pass_never}"))
+
     print("\n7) a bad or missing ruleset exits 3, never 1")
     bad_rules = tmp / "bad.json"
     bad_rules.write_text(json.dumps({"domain": "eval-verdict", "now": "2026-12-03T00:00:00Z",

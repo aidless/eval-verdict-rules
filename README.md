@@ -22,6 +22,11 @@ threshold by editing JSON — not by editing YAML and cutting a release.
 | 3 | INCOMPLETE, missing files, unreadable rules, or `--strict` disagreement |
 | 4 | the verdict is lighter than the caller's `fail-on` threshold |
 
+**`fail-on: never` does not go silent.** It suppresses the exit code — that is what
+the caller asked for — but a suppressed non-PASS verdict emits a `::warning::`
+annotation naming what was suppressed. A gate that cannot decide must never look
+like a clean pass, even when someone asked it not to block.
+
 **Why 4 exists.** `fail-on: review` used to be a no-op: REVIEW's own exit code is 0,
 and the threshold check returned that same 0, so the option looked implemented and
 blocked nothing. A distinct code keeps every verdict code meaning exactly one thing.

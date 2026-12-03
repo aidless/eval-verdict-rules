@@ -115,6 +115,12 @@ def main(argv=None) -> int:
 
     # --- fail-on policy: compare severity against the threshold ---
     if a.fail_on == "never":
+        # `never` is the caller saying "do not block me". That is their call, but a
+        # gate that cannot decide must not go quiet about it: a crashed run plus
+        # `never` would otherwise look exactly like a clean pass.
+        if res["status"] != "pass":
+            print(f"::warning::fail-on=never suppressed a {name} verdict "
+                  f"({res['rule']}); this run was NOT judged clean")
         return 0
     threshold = {"review": RANK["review"], "fail": RANK["fail"], "block": RANK["block"]}[a.fail_on]
     rank = RANK.get(res["status"], 5)      # unknown status ranks worst
