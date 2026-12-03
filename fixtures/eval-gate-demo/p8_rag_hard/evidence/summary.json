@@ -1,0 +1,13 @@
+{
+  "baseline": {
+    "n": 480,
+    "naive_passes": 427,
+    "passes": 355
+  },
+  "candidate": {
+    "n": 480,
+    "naive_passes": 461,
+    "passes": 358
+  },
+  "extra_predictions": 0
+}

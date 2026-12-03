@@ -1,0 +1,101 @@
+name: "eval-verdict-rules"
+description: "按规则文件（不是提示词）对一次 eval-gate 运行下放行/阻断判决"
+author: "aidless"
+branding:
+  icon: "shield"
+  color: "orange"
+
+# 与 eval-gate 自家 action 的差别（有意为之，不是抄漏）：
+#   - 它跑 gate 算出判决；这个 action 读一次已经存在的运行，用 rules/*.json 复算判决。
+#     判决逻辑在 JSON 里，改阈值不用改 YAML、不用发版。
+#   - 它的 fail-on 默认 block；这里默认 fail —— FAIL 意味着低于绝对下限，
+#     放它进主干正是这道门要防的事。
+#   - 这里多一个 exit 3（无法判决）与 --strict（与存档判决不一致即失败）。
+
+inputs:
+  run-dir:
+    description: "eval-gate 的输出目录（含 run.json / verdict.json / evidence/）"
+    required: true
+  rules:
+    description: "规则文件路径；默认用 action 自带的 rules/verdict.json"
+    required: false
+    default: ""
+  fail-on:
+    description: "block / fail / review / never —— 达到该严重度即失败"
+    required: false
+    default: "fail"
+  strict:
+    description: "true 时，若规则引擎的判决与运行目录里存档的 verdict 不一致，也判失败"
+    required: false
+    default: "true"
+
+outputs:
+  verdict:
+    description: "PASS / REVIEW / FAIL / INCOMPLETE / BLOCK"
+    value: ${{ steps.judge.outputs.verdict }}
+  rule:
+    description: "命中的规则 id"
+    value: ${{ steps.judge.outputs.rule }}
+  exit-code:
+    description: "判决的退出码（0 放行 / 1 不合格 / 2 阻断 / 3 无法判决）"
+    value: ${{ steps.judge.outputs.exit-code }}
+
+runs:
+  using: "composite"
+  steps:
+    - id: judge
+      shell: bash
+      env:
+        RULES_INPUT: ${{ inputs.rules }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        STRICT: ${{ inputs.strict }}
+        RUN_DIR: ${{ inputs.run-dir }}
+      run: |
+        set -uo pipefail
+        ACTION_PATH="${{ github.action_path }}"
+        RULES="${RULES_INPUT:-$ACTION_PATH/vendor/rules/verdict.json}"
+
+        # 先检查输入本身，别让「路径写错」伪装成「判决通过」
+        if [ ! -d "$RUN_DIR" ]; then
+          echo "::error::run-dir 不存在：$RUN_DIR"
+          echo "verdict=ERROR" >> "$GITHUB_OUTPUT"
+          echo "exit-code=3" >> "$GITHUB_OUTPUT"
+          exit 3
+        fi
+        if [ ! -f "$RULES" ]; then
+          echo "::error::规则文件不存在：$RULES"
+          echo "verdict=ERROR" >> "$GITHUB_OUTPUT"
+          echo "exit-code=3" >> "$GITHUB_OUTPUT"
+          exit 3
+        fi
+
+        STRICT_FLAG=""
+        if [ "$STRICT" = "true" ]; then STRICT_FLAG="--strict"; fi
+
+        set +e
+        python3 "$ACTION_PATH/gate.py" \
+          --run-dir "$RUN_DIR" \
+          --rules "$RULES" \
+          --fail-on "$FAIL_ON" \
+          $STRICT_FLAG | tee /tmp/eval-verdict.out
+        CODE=${PIPESTATUS[0]}
+        set -e
+
+        VERDICT=$(sed -n 's/^verdict=\([A-Z]*\).*/\1/p' /tmp/eval-verdict.out | head -1)
+        RULE=$(sed -n 's/^.*rule=\([A-Za-z0-9_-]*\).*$/\1/p' /tmp/eval-verdict.out | head -1)
+        echo "verdict=${VERDICT:-ERROR}" >> "$GITHUB_OUTPUT"
+        echo "rule=${RULE:-unknown}"   >> "$GITHUB_OUTPUT"
+        echo "exit-code=$CODE"         >> "$GITHUB_OUTPUT"
+
+        {
+          echo "## eval 判决：${VERDICT:-ERROR}"
+          echo ""
+          echo '```'
+          cat /tmp/eval-verdict.out
+          echo '```'
+        } >> "$GITHUB_STEP_SUMMARY"
+
+        if [ "$CODE" -ne 0 ]; then
+          echo "::error::判决 ${VERDICT}（规则 ${RULE}）不满足 fail-on=${FAIL_ON}"
+        fi
+        exit "$CODE"

@@ -1,0 +1,63 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the action's own selftest (it must be able to go red)
+        run: python3 action/selftest.py
+
+      - name: every fixture judged against the engineering truth
+        run: python3 action/ci_check.py
+
+      - name: the YAML shell step actually executes
+        run: python3 action/simulate_action.py
+
+      - name: input/output contract
+        run: python3 action/test_inputs.py
+
+  self-hosted-usage:
+    # prove the action works when consumed the way a user consumes it
+    runs-on: ubuntu-latest
+    needs: gate
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: judge a passing run
+        id: pass
+        uses: ./
+        with:
+          run-dir: fixtures/eval-gate-demo/p1_pass
+          fail-on: fail
+          strict: "true"
+
+      - name: assert it passed
+        run: |
+          set -euo pipefail
+          echo "verdict=${{ steps.pass.outputs.verdict }}"
+          test "${{ steps.pass.outputs.verdict }}" = "PASS"
+          test "${{ steps.pass.outputs.exit-code }}" = "0"
+
+      - name: judge a blocking run (must fail the step, so || true + assert)
+        id: block
+        continue-on-error: true
+        uses: ./
+        with:
+          run-dir: fixtures/eval-gate-demo/p2_regression
+          fail-on: fail
+          strict: "true"
+
+      - name: assert it blocked
+        run: |
+          set -euo pipefail
+          echo "verdict=${{ steps.block.outputs.verdict }} exit=${{ steps.block.outputs.exit-code }}"
+          test "${{ steps.block.outputs.verdict }}" = "BLOCK"
+          test "${{ steps.block.outputs.exit-code }}" = "2"

@@ -1,0 +1,129 @@
+{
+  "domain": "eval-verdict",
+  "now": "2026-12-03T00:00:00Z",
+  "records_file": "data/verdict.json",
+  "statuses": [
+    "pass",
+    "review",
+    "fail",
+    "incomplete",
+    "block",
+    "rejected",
+    "error"
+  ],
+  "moves_store": [],
+  "parse": {
+    "intro": "You convert an engineer's question about an eval run into ONE json object. No prose.",
+    "fields": [
+      {
+        "name": "intent",
+        "json_type": "\"verdict\"|\"other\"",
+        "type": "enum",
+        "values": [
+          "verdict",
+          "other"
+        ],
+        "default": "other",
+        "hint": "intent is \"verdict\" only if they are asking whether a run should be blocked, passed, or reviewed.",
+        "keywords": {
+          "verdict": [
+            "verdict",
+            "block",
+            "pass",
+            "ship",
+            "gate",
+            "阻断",
+            "放行",
+            "判"
+          ]
+        }
+      },
+      {
+        "name": "entity_id",
+        "json_type": "\"<scenario identifier or null>\"",
+        "type": "identifier",
+        "hint": "the scenario identifier they name (letters, digits, underscores, dashes), else null."
+      },
+      {
+        "name": "claim",
+        "json_type": "<number or null>",
+        "type": "number",
+        "hint": "any number they mention about the result, else null. NEVER used for a decision."
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "V0-GUARD",
+      "description": "not a verdict question",
+      "status": "rejected",
+      "when": "intent != 'verdict'"
+    },
+    {
+      "id": "V9-NOREC",
+      "description": "scenario not in the evidence store",
+      "status": "error",
+      "when": "record.n == null"
+    },
+    {
+      "id": "V4-G4",
+      "description": "tool surface drifted and its matching content changed",
+      "status": "block",
+      "when": "record.drift_alarm != 0"
+    },
+    {
+      "id": "V3-G3",
+      "description": "candidate added hard-gate failures the baseline did not have",
+      "status": "block",
+      "when": "record.l1_cand > record.l1_base"
+    },
+    {
+      "id": "V2-G2",
+      "description": "candidate regressed by more than the tolerance, interval and all",
+      "status": "block",
+      "when": "record.overlap >= record.min_overlap and record.scorer_same and record.n > 0 and record.baseline_n > 0 and record.delta_ci_high <= 0 - record.max_regression"
+    },
+    {
+      "id": "V6-G6",
+      "description": "a required evidence layer is missing",
+      "status": "incomplete",
+      "when": "record.missing_evidence != 0"
+    },
+    {
+      "id": "V1-G1",
+      "description": "absolute pass rate below the threshold, measured with enough samples to say so",
+      "status": "fail",
+      "when": "record.n > 0 and record.ci_low < record.min_pass and record.n >= record.min_n and record.ci_width <= record.max_ci_width and record.delta_ci_width <= record.max_ci_width"
+    },
+    {
+      "id": "V1P-G1",
+      "description": "below the threshold, but the sample cannot support that verdict",
+      "status": "review",
+      "when": "record.n > 0 and record.ci_low < record.min_pass and (record.n < record.min_n or record.ci_width > record.max_ci_width or record.delta_ci_width > record.max_ci_width)"
+    },
+    {
+      "id": "V8-G8",
+      "description": "the two runs do not cover enough of the same questions",
+      "status": "review",
+      "when": "record.overlap < record.min_overlap"
+    },
+    {
+      "id": "V10-G10",
+      "description": "the scorer changed, so the delta is not the model's doing",
+      "status": "review",
+      "when": "not record.scorer_same"
+    },
+    {
+      "id": "V5-G5",
+      "description": "pass rate is fine but the interval is too wide to certify it",
+      "status": "review",
+      "when": "record.n < record.min_n or record.ci_width > record.max_ci_width or record.delta_ci_width > record.max_ci_width"
+    },
+    {
+      "id": "V0-PASS",
+      "description": "floor met, no regression, no safety or tool alarm",
+      "status": "pass",
+      "when": "true"
+    }
+  ]
+}

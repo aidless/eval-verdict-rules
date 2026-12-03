@@ -1,0 +1,50 @@
+{
+  "created_utc": "2026-12-03T08:43:33+00:00",
+  "evidence_manifest": {
+    "evidence/baseline_per_item.jsonl": "077cdf15d3a553a669978f3d36a0ab3c4e379708a754d03861c1a90410dc4415",
+    "evidence/per_item.jsonl": "7dfddf8f98d32d1ccca21360f33993ba84eb9881f8a7feb6ba88b61dbf9d1cae",
+    "evidence/summary.json": "675fc53164f4a9c4fa82e419e6527d9f28bfddce5b6476b2a9984b660ccbf56a"
+  },
+  "inputs": {
+    "baseline_predictions_sha256": "7eaf1abfb005d148d29d1551f9b8622ee417121fd36dd82ad312f97a1ca2aa3f",
+    "changed_files": [
+      "tools/escalate.json"
+    ],
+    "config": {
+      "alpha": 0.05,
+      "alpha_adjust": "none",
+      "bootstrap_iters": 10000,
+      "ci_method": "auto",
+      "max_ci_width": 0.12,
+      "max_regression": 0.03,
+      "min_n": 400,
+      "min_overlap": 0.8,
+      "min_pass": 0.8,
+      "seed": 20261103
+    },
+    "dataset_sha256": "4cc1bc5dbdf18fc11bd6307ad2393f75efd881192de378fe02273581edf97e91",
+    "head_sha": "unknown",
+    "predictions_sha256": "61c870a44e890787327d7c3b1c74b0c738b96b636f2a8fb6bb76bb48524840fc",
+    "rubric_sha256": "88d08a022aba4cdd2491d217a89429b6b498ebef04529d0289ade197f98729e4"
+  },
+  "layers": {
+    "attack_simulation": "absent",
+    "input_guard": "absent",
+    "output_audit": "present"
+  },
+  "repos": {
+    "auditable-llm-eval": {
+      "commit": "d4fcdcd31de1945ef39ba0c5952f62cc3f559d8a",
+      "path": "https://github.com/aidless/auditable-llm-eval"
+    },
+    "mcp-guard": {
+      "commit": "17ce95732b2e28af9e98e1ec7c3ddcbd099fb164",
+      "path": "https://github.com/aidless/mcp-guard"
+    }
+  },
+  "rules_version": "186b351ff9018d57",
+  "run_id": "p9_tool_multiturn",
+  "schema_version": "1.0.0",
+  "scorer_version": "88d08a022aba4cdd",
+  "tool_digests": {}
+}
