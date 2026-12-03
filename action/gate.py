@@ -54,6 +54,7 @@ def decide(run_dir: pathlib.Path, rules_path: pathlib.Path) -> dict:
     rs = engine.load(rules_path)
     out = rs.decide("verdict", record["scenario"], None, {record["scenario"]: record})
     return {"status": out["status"], "rule": out["rule"], "reason": out["reason"],
+            "why": out["reason"].split(": ", 1)[-1],
             "claimed": record.get("_claimed_verdict"), "problems": problems,
             "record": record}
 
@@ -91,13 +92,16 @@ def main(argv=None) -> int:
     disagree = claimed is not None and claimed != name
 
     if a.json:
-        print(json.dumps({k: res[k] for k in ("status", "rule", "claimed", "problems")},
+        print(json.dumps({k: res[k] for k in ("status", "rule", "why", "claimed", "problems")},
                          ensure_ascii=False, indent=2))
     else:
         rec = res["record"]
+        # A verdict without its reason is a verdict nobody can act on. The rule id
+        # says WHERE it came from; the description says WHY.
         print(f"verdict={name} rule={res['rule']} "
               f"pass={rec['passes']}/{rec['n']} ci=[{rec['ci_low']:.4f},{rec['ci_high']:.4f}] "
               f"delta={rec['delta']:+.4f}")
+        print(f"  why: {res['why']}")
         for p in res["problems"]:
             print(f"  note: {p}")
         if disagree:
