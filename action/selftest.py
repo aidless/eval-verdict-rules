@@ -150,6 +150,20 @@ def main() -> int:
     results.append(check("ci_check exits 1 with V2-G2 disabled", p.returncode == 1,
                          f"exit={p.returncode}"))
 
+    print("\n6b) --fail-on review actually blocks a REVIEW (exit 4, not 0)")
+    code_rev_loose, _ = run(["--run-dir", str(FIXTURES / "p10_judge_calibration"),
+                             "--fail-on", "fail"])
+    code_rev_strict, _ = run(["--run-dir", str(FIXTURES / "p10_judge_calibration"),
+                              "--fail-on", "review"])
+    results.append(check("REVIEW under fail-on=fail exits 0", code_rev_loose == 0,
+                         f"exit={code_rev_loose}"))
+    results.append(check("REVIEW under fail-on=review exits 4", code_rev_strict == 4,
+                         f"exit={code_rev_strict}"))
+    code_pass_strict, _ = run(["--run-dir", str(FIXTURES / "p1_pass"),
+                               "--fail-on", "review"])
+    results.append(check("PASS under fail-on=review still exits 0", code_pass_strict == 0,
+                         f"exit={code_pass_strict}"))
+
     print("\n7) a bad or missing ruleset exits 3, never 1")
     bad_rules = tmp / "bad.json"
     bad_rules.write_text(json.dumps({"domain": "eval-verdict", "now": "2026-12-03T00:00:00Z",

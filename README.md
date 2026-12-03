@@ -20,6 +20,11 @@ threshold by editing JSON — not by editing YAML and cutting a release.
 | 1 | FAIL |
 | 2 | BLOCK |
 | 3 | INCOMPLETE, missing files, unreadable rules, or `--strict` disagreement |
+| 4 | the verdict is lighter than the caller's `fail-on` threshold |
+
+**Why 4 exists.** `fail-on: review` used to be a no-op: REVIEW's own exit code is 0,
+and the threshold check returned that same 0, so the option looked implemented and
+blocked nothing. A distinct code keeps every verdict code meaning exactly one thing.
 
 **Why 3 exists.** Conflating "cannot decide" with "decided no" is how a gate that
 crashed politely gets read as approval. INCOMPLETE also outranks BLOCK in the

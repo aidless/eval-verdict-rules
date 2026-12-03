@@ -37,7 +37,7 @@ outputs:
     description: "命中的规则 id"
     value: ${{ steps.judge.outputs.rule }}
   exit-code:
-    description: "判决的退出码（0 放行 / 1 不合格 / 2 阻断 / 3 无法判决）"
+    description: "判决的退出码（0 放行 / 1 不合格 / 2 阻断 / 3 无法判决 / 4 被调用方的 fail-on 阈值拦下但判决本身更轻）"
     value: ${{ steps.judge.outputs.exit-code }}
 
 runs:

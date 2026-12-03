@@ -44,6 +44,12 @@ DEFAULT_RULES = VENDOR / "rules" / "verdict.json"
 # "decided no", or a crashed gate looks like a clean pass.
 RANK = {"pass": 0, "review": 1, "fail": 2, "block": 3, "incomplete": 4, "error": 5}
 EXIT_FOR = {"pass": 0, "review": 0, "fail": 1, "block": 2, "incomplete": 3, "error": 3}
+
+# Exit 4 is not a verdict. It means "the verdict is lighter than the threshold
+# this caller set". Without it, `--fail-on review` could never block: REVIEW's
+# own exit code is 0, and the threshold check returned that same 0. The option
+# looked implemented and did nothing.
+EXIT_BY_POLICY = 4
 VERDICT_NAME = {"pass": "PASS", "review": "REVIEW", "fail": "FAIL",
                 "incomplete": "INCOMPLETE", "block": "BLOCK", "error": "ERROR",
                 "rejected": "REJECTED"}
@@ -113,7 +119,10 @@ def main(argv=None) -> int:
     threshold = {"review": RANK["review"], "fail": RANK["fail"], "block": RANK["block"]}[a.fail_on]
     rank = RANK.get(res["status"], 5)      # unknown status ranks worst
     if rank >= threshold:
-        return EXIT_FOR.get(res["status"], 3)
+        code = EXIT_FOR.get(res["status"], 3)
+        # If the verdict's own code is 0 but the caller asked to be blocked by it,
+        # say so with a distinct code rather than pretending it was a FAIL.
+        return code if code != 0 else EXIT_BY_POLICY
 
     if a.strict and disagree:
         print(f"::error::engine and verdict.json disagree ({name} vs {claimed})")
