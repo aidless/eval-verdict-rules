@@ -82,6 +82,19 @@ never fires — see the parent lab's notes.
 **not** read from each directory's `verdict.json`: `p5_missing_evidence` still
 says PASS there, because the demo deletes an evidence file *after* writing it.
 
+## Releasing
+
+Tags are the contract. `@main` moves; `@v1` does not.
+
+```
+git tag -a v1 -m "v1: rules/verdict.json frozen for this major"
+git push origin v1
+```
+
+A breaking change to the rules file (a renamed status, a rule that now fires
+earlier) needs `v2`, not a silent edit under `v1` — a consumer pinned to `v1`
+would start blocking runs it used to pass, with no change on their side.
+
 ## Credit
 
 The verdict semantics, the gate names and the fixtures come from
