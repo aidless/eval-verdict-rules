@@ -33,7 +33,7 @@ jobs:
 
       - name: judge a passing run
         id: pass
-        uses: ./
+        uses: ./action
         with:
           run-dir: fixtures/eval-gate-demo/p1_pass
           fail-on: fail
@@ -49,7 +49,7 @@ jobs:
       - name: judge a blocking run (must fail the step, so || true + assert)
         id: block
         continue-on-error: true
-        uses: ./
+        uses: ./action
         with:
           run-dir: fixtures/eval-gate-demo/p2_regression
           fail-on: fail
