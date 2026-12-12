@@ -5,6 +5,7 @@
     "evidence/per_item.jsonl": "7c728d4ba6642d69409d4989c50de50095ae9f28c33abb649d7d7f5351070566",
     "evidence/summary.json": "676e73b12c0c10038195401bb6a2771d075b4a86e19d73d2bbdb729c2d573d52"
   },
+  "harness_version": "eval-gate-fixture/1.0.0",
   "inputs": {
     "baseline_predictions_sha256": "2b3790ae84dd24ea4787f974511cbf48a9080727e322c1330f86f61fae38bb2f",
     "changed_files": [
@@ -46,5 +47,7 @@
   "run_id": "p2_regression",
   "schema_version": "1.0.0",
   "scorer_version": "88d08a022aba4cdd",
+  "split": "demo-fixture",
+  "thinking_budget": "n/a-deterministic",
   "tool_digests": {}
 }

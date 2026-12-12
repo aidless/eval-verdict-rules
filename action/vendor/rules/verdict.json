@@ -66,6 +66,12 @@
       "when": "record.n == null"
     },
     {
+      "id": "V0-IDENTITY",
+      "description": "run identity incomplete (harness_version/thinking_budget/split missing): NOT_ASSESSED, numbers cannot be compared",
+      "status": "incomplete",
+      "when": "record.identity_complete == 0"
+    },
+    {
       "id": "V4-G4",
       "description": "tool surface drifted and its matching content changed",
       "status": "block",

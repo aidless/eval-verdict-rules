@@ -94,6 +94,30 @@ def main() -> int:
     results.append(check("--fail-on never does override it", code_p5_never == 0,
                          f"exit={code_p5_never}"))
 
+    print("\n2c) tampered evidence fails its recorded hash (a stale run cannot bless itself)")
+    tdir = pathlib.Path(tempfile.mkdtemp()) / "p1_pass"
+    shutil.copytree(FIXTURES / "p1_pass", tdir)
+    summary = tdir / "evidence" / "summary.json"
+    summary.write_bytes(summary.read_bytes() + b"\n")
+    code_t, out_t = run(["--run-dir", str(tdir)])
+    results.append(check("tampered summary.json -> INCOMPLETE (exit 3)",
+                         code_t == 3, f"exit={code_t}"))
+    results.append(check("and the gate says why (hash mismatch)",
+                         "hash mismatch" in out_t, ""))
+
+    print("\n2d) a run without harness/thinking/split identity is NOT_ASSESSED")
+    idir = pathlib.Path(tempfile.mkdtemp()) / "p1_pass"
+    shutil.copytree(FIXTURES / "p1_pass", idir)
+    rj = json.loads((idir / "run.json").read_text(encoding="utf-8"))
+    for _k in ("harness_version", "thinking_budget", "split"):
+        rj.pop(_k, None)
+    (idir / "run.json").write_text(json.dumps(rj, ensure_ascii=False), encoding="utf-8")
+    code_i, out_i = run(["--run-dir", str(idir)])
+    results.append(check("identity-less PASS-shaped run -> INCOMPLETE (exit 3)",
+                         code_i == 3, f"exit={code_i}"))
+    results.append(check("and the gate names the missing identity",
+                         "NOT_ASSESSED" in out_i and "identity" in out_i, ""))
+
     print("\n3) --strict catches a stored verdict that contradicts its own numbers")
     tmp = pathlib.Path(tempfile.mkdtemp())
     forged = tmp / "p1_pass"
