@@ -16,6 +16,7 @@ see that.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import pathlib
 
@@ -56,11 +57,55 @@ def extract(run_dir: pathlib.Path | str) -> tuple[dict, list[str]]:
     # --- did the evidence survive? recomputed from the manifest on disk ---
     manifest = run.get("evidence_manifest") or {}
     missing: list[str] = []
-    for rel in manifest:
-        if not (run_dir / rel).exists():
+    mismatched: list[str] = []
+    for rel, expected_sha in manifest.items():
+        evidence_path = run_dir / rel
+        if not evidence_path.exists():
             missing.append(rel)
+            continue
+        # Existence is not survival: a replaced evidence file with the
+        # same name is a stale run wearing a fresh verdict. The manifest
+        # records sha256 per file precisely so this can be checked.
+        if expected_sha:
+            actual = hashlib.sha256(evidence_path.read_bytes()).hexdigest()
+            if actual.lower() != str(expected_sha).lower():
+                mismatched.append(rel)
     if missing:
         problems.append(f"evidence deleted: {', '.join(sorted(missing))}")
+    if mismatched:
+        problems.append(
+            "evidence hash mismatch (stale or tampered run): "
+            + ", ".join(sorted(mismatched)))
+
+    # --- run identity: harness / thinking budget / split must be recorded ---
+    def _identity(*values):
+        for value in values:
+            if value is not None and str(value).strip():
+                return str(value).strip()
+        return ""
+
+    harness_version = _identity(
+        run.get("harness_version"), run.get("harness"),
+        inputs.get("harness_version"), inputs.get("harness"),
+        config.get("harness_version"), config.get("harness"))
+    thinking_budget = _identity(
+        run.get("thinking_budget"), run.get("thinking"),
+        inputs.get("thinking_budget"), inputs.get("thinking"),
+        config.get("thinking_budget"), config.get("thinking"))
+    split = _identity(
+        run.get("split"), inputs.get("split"), config.get("split"))
+    missing_identity = [
+        name for name, value in (
+            ("harness_version", harness_version),
+            ("thinking_budget", thinking_budget),
+            ("split", split),
+        ) if not value
+    ]
+    if missing_identity:
+        problems.append(
+            "run identity incomplete: missing "
+            + ", ".join(missing_identity)
+            + "; this run is NOT_ASSESSED until the producer records them")
 
     # --- the numbers ---
     pm = verdict.get("primary_metric") or {}
@@ -94,7 +139,9 @@ def extract(run_dir: pathlib.Path | str) -> tuple[dict, list[str]]:
         "l1_cand": int(metrics.get("l1_failures_candidate", 0)),
         "l1_base": int(metrics.get("l1_failures_baseline", 0)),
         "drift_alarm": drift_alarm,
-        "missing_evidence": 1 if missing else 0,
+        "missing_evidence": 1 if (missing or mismatched) else 0,
+        "evidence_hash_mismatch": 1 if mismatched else 0,
+        "identity_complete": 0 if missing_identity else 1,
         "overlap": round(float(metrics.get("overlap", 0.0)), 6),
         "scorer_same": g10.get("result") == "pass",
         "min_pass": float(config.get("min_pass", 0.80)),

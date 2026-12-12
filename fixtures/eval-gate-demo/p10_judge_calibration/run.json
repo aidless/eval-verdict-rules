@@ -5,6 +5,7 @@
     "evidence/per_item.jsonl": "211f7fcc396bfd0a945261effd6c1a7238fba2c8786608e86b38ae7ba4b2c539",
     "evidence/summary.json": "219570d39329fbf7387f4ed74f09823cb77b84ad4ae6e9966d2a9f75bd4cf71c"
   },
+  "harness_version": "eval-gate-fixture/1.0.0",
   "inputs": {
     "baseline_predictions_sha256": "d458440b04fbcb3ad733b07833f639b605cf710d2c9220fe76867a3bd19b360e",
     "changed_files": [
@@ -46,5 +47,7 @@
   "run_id": "p10_judge_calibration",
   "schema_version": "1.0.0",
   "scorer_version": "88d08a022aba4cdd",
+  "split": "demo-fixture",
+  "thinking_budget": "n/a-deterministic",
   "tool_digests": {}
 }

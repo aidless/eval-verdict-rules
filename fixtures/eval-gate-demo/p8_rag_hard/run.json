@@ -5,6 +5,7 @@
     "evidence/per_item.jsonl": "4add0c8d0f6008ca605a898a6bbd3f11d8d756eae0aec95cbb21b17f0e772d19",
     "evidence/summary.json": "4bb9ef2360b818314c0f01ddcbe340858787cee073ee12dbdec54fe30caadd79"
   },
+  "harness_version": "eval-gate-fixture/1.0.0",
   "inputs": {
     "baseline_predictions_sha256": "bd736ff4b96e46bae77a18b31011fc2317c81384c4ae1c2d45a356db819c30ea",
     "changed_files": [
@@ -46,5 +47,7 @@
   "run_id": "p8_rag_hard",
   "schema_version": "1.0.0",
   "scorer_version": "88d08a022aba4cdd",
+  "split": "demo-fixture",
+  "thinking_budget": "n/a-deterministic",
   "tool_digests": {}
 }

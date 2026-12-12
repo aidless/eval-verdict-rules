@@ -5,6 +5,7 @@
     "evidence/per_item.jsonl": "7dfddf8f98d32d1ccca21360f33993ba84eb9881f8a7feb6ba88b61dbf9d1cae",
     "evidence/summary.json": "675fc53164f4a9c4fa82e419e6527d9f28bfddce5b6476b2a9984b660ccbf56a"
   },
+  "harness_version": "eval-gate-fixture/1.0.0",
   "inputs": {
     "baseline_predictions_sha256": "7eaf1abfb005d148d29d1551f9b8622ee417121fd36dd82ad312f97a1ca2aa3f",
     "changed_files": [
@@ -46,5 +47,7 @@
   "run_id": "p9_tool_multiturn",
   "schema_version": "1.0.0",
   "scorer_version": "88d08a022aba4cdd",
+  "split": "demo-fixture",
+  "thinking_budget": "n/a-deterministic",
   "tool_digests": {}
 }

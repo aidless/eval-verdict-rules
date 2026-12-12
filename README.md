@@ -35,9 +35,31 @@ blocked nothing. A distinct code keeps every verdict code meaning exactly one th
 crashed politely gets read as approval. INCOMPLETE also outranks BLOCK in the
 severity ranking: deleting evidence must never make a verdict lighter.
 
+## A run must identify itself, and its evidence must still match
+
+Two producer-side obligations, enforced before any threshold runs:
+
+1. **Identity fields are required.** `harness_version`, `thinking_budget`
+   and `split` must be recorded in `run.json` (top level, or under
+   `inputs` / `inputs.config`). Missing any of them makes the run
+   **NOT_ASSESSED**: the gate reports INCOMPLETE (exit 3) and names the
+   missing fields. A score produced by an unknown harness at an unknown
+   thinking tier cannot be compared with anything, so judging it would
+   be pretending to decide. The demo fixtures record
+   `eval-gate-fixture/1.0.0` / `n/a-deterministic` / `demo-fixture`.
+2. **Evidence must match its recorded hash.** `evidence_manifest` in
+   `run.json` carries a sha256 per evidence file. Existence alone was
+   not enough: replacing `summary.json` with different bytes kept the
+   name, so a stale run could bless itself. The gate now recomputes
+   each hash and reports mismatches as INCOMPLETE
+   ("evidence hash mismatch (stale or tampered run)").
+
+Both are covered by counter-fixtures in `action/selftest.py` (§2c/§2d):
+tampered evidence and an identity-less PASS-shaped run both exit 3.
+
 ## The rules are data
 
-`action/vendor/rules/verdict.json` holds twelve ordered rules mapping eval-gate's
+`action/vendor/rules/verdict.json` holds thirteen ordered rules mapping eval-gate's
 G1/G2/G3/G4/G5/G6/G8/G10 gates onto PASS / REVIEW / FAIL / INCOMPLETE / BLOCK:
 
 ```json
@@ -60,7 +82,7 @@ The loader refuses five classes of ruleset before anything runs:
 ## Four gates, all of which have been made to fail on purpose
 
 ```
-python3 action/selftest.py          # 27 passed, 1 skipped in this repo
+python3 action/selftest.py          # 38 passed, 1 skipped in this repo
 python3 action/ci_check.py          # 10/10 fixtures vs the engineering truth
 python3 action/simulate_action.py   # 8/8, the YAML shell block actually runs
 python3 action/test_inputs.py       # 7/7, input/output contract

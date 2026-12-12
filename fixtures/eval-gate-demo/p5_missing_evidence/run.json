@@ -5,6 +5,7 @@
     "evidence/per_item.jsonl": "1eb54c763ccef0ed0776c42e2addefa5cd39ccdb11ec69ce4fec94149472836d",
     "evidence/summary.json": "58e1764270a0e424b43b5addfa78c05f099f1c1c5ea030dece4a0b039dd6169f"
   },
+  "harness_version": "eval-gate-fixture/1.0.0",
   "inputs": {
     "baseline_predictions_sha256": "2b3790ae84dd24ea4787f974511cbf48a9080727e322c1330f86f61fae38bb2f",
     "changed_files": [
@@ -46,5 +47,7 @@
   "run_id": "p5_missing_evidence",
   "schema_version": "1.0.0",
   "scorer_version": "88d08a022aba4cdd",
+  "split": "demo-fixture",
+  "thinking_budget": "n/a-deterministic",
   "tool_digests": {}
 }

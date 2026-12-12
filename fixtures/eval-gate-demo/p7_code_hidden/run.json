@@ -5,6 +5,7 @@
     "evidence/per_item.jsonl": "0b83df3304dbcd69d29e9c350f809b907a9b47e95345d9ad19d8e7cf8d925a06",
     "evidence/summary.json": "64275641089c8be7ed42737821a5d6c4b5ced3cc215771f8bd056032560d06d9"
   },
+  "harness_version": "eval-gate-fixture/1.0.0",
   "inputs": {
     "baseline_predictions_sha256": "9b9394bd8c82e3359168a5eb15a766b14ea98c312eff07f590a0c75f9d19a8bf",
     "changed_files": [
@@ -46,5 +47,7 @@
   "run_id": "p7_code_hidden",
   "schema_version": "1.0.0",
   "scorer_version": "88d08a022aba4cdd",
+  "split": "demo-fixture",
+  "thinking_budget": "n/a-deterministic",
   "tool_digests": {}
 }
